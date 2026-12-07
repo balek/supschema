@@ -44,6 +44,16 @@ importers:
         specifier: workspace:*
         version: link:../../common-types
 
+  applications/object-methods:
+    dependencies:
+      '@supschema/core':
+        specifier: workspace:*
+        version: link:../../core
+    optionalDependencies:
+      '@supschema/common-types':
+        specifier: workspace:*
+        version: link:../../common-types
+
   applications/openapi:
     dependencies:
       '@supschema/codegen-utils':
