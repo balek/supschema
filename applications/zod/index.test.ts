@@ -76,7 +76,7 @@ it('supports array, tuple, union, intersect, enum and record', () => {
   ).toBe(false);
 });
 
-it('supports object modifiers Optional, Omit, Pick and Partial', () => {
+it('supports object modifiers Optional, Omit, Pick, Extend and Partial', () => {
   const Base = S.Object({
     id: S.String(),
     name: S.String(),
@@ -86,6 +86,7 @@ it('supports object modifiers Optional, Omit, Pick and Partial', () => {
 
   const omitted = S.Omit(Base, ['age']).$zod;
   const picked = S.Pick(Base, ['id', 'name']).$zod;
+  const extended = S.Extend(Base, { age: S.String(), isAdmin: S.Boolean() }).$zod;
   const partial = S.Partial(Base).$zod;
 
   expect(omitted.safeParse({ id: '1', name: 'n' }).success).toBe(true);
@@ -93,6 +94,9 @@ it('supports object modifiers Optional, Omit, Pick and Partial', () => {
 
   expect(picked.safeParse({ id: '1', name: 'n' }).success).toBe(true);
   expect(picked.safeParse({ id: '1', name: 'n', age: '1' }).success).toBe(true);
+
+  expect(extended.safeParse({ id: '1', name: 'n', age: '1', isAdmin: true }).success).toBe(true);
+  expect(extended.safeParse({ id: '1', name: 'n', age: 1, isAdmin: true }).success).toBe(false);
 
   expect(partial.safeParse({}).success).toBe(true);
   expect(partial.safeParse({ id: '1' }).success).toBe(true);

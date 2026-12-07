@@ -71,6 +71,19 @@ describe('Object operation types', () => {
       properties: { a: object.properties.a },
     });
 
+    const mixin = { b: S.String(), c: S.Integer() };
+    const extended = S.Extend(object, mixin);
+    expect(extended).toBeInstanceOf(S.Object);
+    expect(extended).toEqual({
+      object,
+      mixin,
+      properties: {
+        a: object.properties.a,
+        b: mixin.b,
+        c: mixin.c,
+      },
+    });
+
     const partial = S.Partial(object);
     expect(partial).toBeInstanceOf(S.Object);
     expect(partial).toEqual({
