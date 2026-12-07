@@ -16,6 +16,6 @@ type ExtendedObject = S.Object<Record<string, S.DataValue & ZodExtended>>;
 extend(S.Object, {
   get $zod(): ExtendedObject['$zod'] | undefined {
     if (Object.values(this.properties).some((prop) => !prop.$zod)) return;
-    return applyDataValueMeta(this, z.strictObject(mapValues(this.properties, (s) => s.$zod)));
+    return applyDataValueMeta(this, z.object(mapValues(this.properties, (s) => s.$zod)));
   },
 } as ThisType<ExtendedObject>);

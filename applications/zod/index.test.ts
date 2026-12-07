@@ -89,10 +89,10 @@ it('supports object modifiers Optional, Omit, Pick and Partial', () => {
   const partial = S.Partial(Base).$zod;
 
   expect(omitted.safeParse({ id: '1', name: 'n' }).success).toBe(true);
-  expect(omitted.safeParse({ id: '1', name: 'n', age: 1 }).success).toBe(false);
+  expect(omitted.safeParse({ id: '1', name: 'n', age: '1' }).success).toBe(true);
 
   expect(picked.safeParse({ id: '1', name: 'n' }).success).toBe(true);
-  expect(picked.safeParse({ id: '1', name: 'n', age: 1 }).success).toBe(false);
+  expect(picked.safeParse({ id: '1', name: 'n', age: '1' }).success).toBe(true);
 
   expect(partial.safeParse({}).success).toBe(true);
   expect(partial.safeParse({ id: '1' }).success).toBe(true);
