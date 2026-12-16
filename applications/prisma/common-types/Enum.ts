@@ -28,7 +28,7 @@ extend(S.Enum, {
                       type: 'attribute',
                       kind: 'object',
                       name: 'schema',
-                      args: [{ type: 'attributeArgument', value: this.dbSchema }],
+                      args: [{ type: 'attributeArgument', value: JSON.stringify(this.dbSchema) }],
                     },
                   ]
                 : []),

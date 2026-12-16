@@ -128,6 +128,31 @@ type Schema {
 `);
 });
 
+it('database schemas', () => {
+  const TestEnum = S.Enum({ a: { title: 'A' } }, { dbSchema: 'other' });
+  const Test = Model({ name: 'Test', key: ['id'], dbSchema: 'other' }, { id: S.String(), test: TestEnum });
+
+  // Not validated: the datasource would need `schemas = ["other"]`, which can't be generated yet
+  expect(
+    generatePrismaSchemas(
+      { datasource: { provider: 'postgresql' }, generators: {} },
+      { 'test.prisma': { TestEnum, Test } },
+    )['test.prisma'],
+  ).toEqual(`
+enum TestEnum {
+  a /// A
+  @@schema("other")
+}
+
+model Test {
+  id   String   @id
+  test TestEnum
+
+  @@schema("other")
+}
+`);
+});
+
 it('models', () => {
   const Test = Model(
     {
