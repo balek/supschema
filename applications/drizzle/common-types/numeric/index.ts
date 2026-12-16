@@ -1,0 +1,11 @@
+import './Float32.js';
+import './Float64.js';
+import './Int8.js';
+import './Int16.js';
+import './Int32.js';
+import './Int64.js';
+import './SafeInt.js';
+import './UInt8.js';
+import './UInt16.js';
+import './UInt32.js';
+import './UInt64.js';
