@@ -213,6 +213,13 @@ importers:
       '@supschema/core':
         specifier: workspace:*
         version: link:../core
+    devDependencies:
+      '@supschema/common-types':
+        specifier: workspace:*
+        version: link:../common-types
+      '@supschema/model-types':
+        specifier: workspace:*
+        version: link:../model-types
 
 packages:
 

@@ -1,7 +1,11 @@
 import { createType, defineConstructor, SchemaOptions } from '@supschema/core';
 import DataValue from '../DataValue.js';
 
+/** Type-only brand, so `Optional` isn't structurally equal to `Nullable` */
+export declare const OPTIONAL: unique symbol;
+
 export interface Optional<S extends DataValue> extends DataValue {
+  readonly [OPTIONAL]: true;
   schema: S;
 }
 

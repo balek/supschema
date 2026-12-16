@@ -237,7 +237,7 @@ export const generateModelProperties = (
       type: 'attribute',
       kind: 'object',
       name: 'schema',
-      args: [{ type: 'attributeArgument', value: schema.dbSchema }],
+      args: [{ type: 'attributeArgument', value: JSON.stringify(schema.dbSchema) }],
     });
 
   return properties;

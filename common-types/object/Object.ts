@@ -1,6 +1,6 @@
 import { defineConstructor, createType, SchemaOptions } from '@supschema/core';
 import { DataValue } from '../DataValue.js';
-import { Optional } from './Optional.js';
+import type { OPTIONAL } from './Optional.js';
 
 export type ObjectProperties = Record<string, DataValue>;
 
@@ -37,6 +37,7 @@ declare module '../DataValue.js' {
 }
 
 export type OptionalPropertyKeys<P extends ObjectProperties> = {
-  [K in keyof P]: P[K] extends Optional<DataValue> ? K : never;
+  // Matched by the brand: with applications' extensions `Optional<DataValue>` isn't a supertype of every `Optional`
+  [K in keyof P]: P[K] extends { readonly [OPTIONAL]: true } ? K : never;
 }[keyof P];
 export type RequiredPropertyKeys<P extends ObjectProperties> = keyof Omit<P, OptionalPropertyKeys<P>>;
