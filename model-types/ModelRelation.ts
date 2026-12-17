@@ -1,4 +1,4 @@
-import { createType, defineConstructor, Schema, SchemaOptions } from '@supschema/core';
+import { createType, defineConstructor, extend, Schema, SchemaOptions } from '@supschema/core';
 import Model from './Model.js';
 
 export type ReferentialAction = 'Cascade' | 'Restrict' | 'NoAction' | 'SetNull' | 'SetDefault';
@@ -22,7 +22,8 @@ export interface ModelRelation<
   onDelete?: ReferentialAction;
   onUpdate?: ReferentialAction;
   map?: string;
-  rev: ModelRelation<Model2, Name2, Model1, Name1>;
+  /** The same relation seen from the other model. Computed, so it is not an option */
+  readonly rev: ModelRelation<Model2, Name2, Model1, Name1>;
 }
 
 export const ModelRelation = createType(
@@ -47,24 +48,29 @@ export const ModelRelation = createType(
       // toType: Mod2,
       opts?: Omit<
         SchemaOptions<ModelRelation<Model1, Name1, Model2, Name2>>,
-        'model' | 'name' | 'fields' | 'otherModel' | 'otherName' | 'otherFields'
+        'model' | 'name' | 'fields' | 'otherModel' | 'otherName' | 'otherFields' | 'rev'
       >,
-    ): SchemaOptions<ModelRelation<Model1, Name1, Model2, Name2>> => ({
-      model: model,
-      name: name,
-      fields: fields,
-      // fromType,
-      otherModel: otherModel,
-      otherName: otherName,
-      otherFields: otherFields,
-      // toType,
-      get rev() {
-        return ModelRelation(otherModel, otherName, otherFields, model, name, fields);
-      },
-      ...opts,
-    }),
+    ) =>
+      ({
+        model: model,
+        name: name,
+        fields: fields,
+        // fromType,
+        otherModel: otherModel,
+        otherName: otherName,
+        otherFields: otherFields,
+        // toType,
+        ...opts,
+      }) as SchemaOptions<ModelRelation<Model1, Name1, Model2, Name2>>,
   ),
   ({ model, name, fields, otherModel, otherName, otherFields, ...opts }) =>
     [model, name, fields, otherModel, otherName, otherFields, opts] as const,
 );
+
+extend(ModelRelation, {
+  get rev() {
+    return ModelRelation(this.otherModel, this.otherName, this.otherFields, this.model, this.name, this.fields);
+  },
+});
+
 export default ModelRelation;

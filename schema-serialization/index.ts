@@ -1,17 +1,20 @@
 import { getSchemaType, nodeModulesSchemaPathGetter, Schema, SchemaPathGetter, SchemaType } from '@supschema/core';
+import { isUnserializable, serializableEntries } from '@supschema/core/utils.js';
 
 type JsonValue = string | number | boolean | null | undefined | JsonValue[] | { [key: string]: JsonValue };
 
 const SERIALIZED_SCHEMA_SYMBOL = '___SCHEMA___';
 export type SerializedSchema = [typeof SERIALIZED_SCHEMA_SYMBOL, path: string, ...JsonValue[]];
 
+/** Serializes a value with its schemas. Functions are left out, like `JSON.stringify` does: see `isUnserializable` */
 export const serializeSchemaValue = (v: unknown, schemaPathGetter?: SchemaPathGetter): JsonValue => {
   if (v === null || v === undefined) return v;
 
   if (typeof v === 'object') {
     if (v instanceof Schema) return serializeSchema(v, schemaPathGetter);
-    if (Array.isArray(v)) return v.map((i) => serializeSchemaValue(i, schemaPathGetter));
-    return Object.fromEntries(Object.entries(v).map(([k, v]) => [k, serializeSchemaValue(v, schemaPathGetter)]));
+    if (Array.isArray(v))
+      return v.filter((i) => !isUnserializable(i)).map((i) => serializeSchemaValue(i, schemaPathGetter));
+    return Object.fromEntries(serializableEntries(v).map(([k, v]) => [k, serializeSchemaValue(v, schemaPathGetter)]));
   }
 
   return v as never;

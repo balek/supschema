@@ -21,6 +21,10 @@
     "@alloy-js/core": "^0.24.1",
     "@alloy-js/typescript": "^0.24.0"
   },
+  "devDependencies": {
+    "@supschema/common-types": "workspace:*",
+    "@supschema/model-types": "workspace:*"
+  },
   "author": "Alexey Balekhov <alexeybalekhov@gmail.com>",
   "repository": {
     "type": "git",

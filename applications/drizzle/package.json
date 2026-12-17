@@ -1,0 +1,53 @@
+{
+  "name": "@supschema/drizzle",
+  "version": "0.0.6",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "supschema-dev": "./index.ts",
+      "default": "./dist/index.js"
+    },
+    "./postgresql": {
+      "supschema-dev": "./dialects/postgresql.ts",
+      "default": "./dist/dialects/postgresql.js"
+    },
+    "./mysql": {
+      "supschema-dev": "./dialects/mysql.ts",
+      "default": "./dist/dialects/mysql.js"
+    },
+    "./sqlite": {
+      "supschema-dev": "./dialects/sqlite.ts",
+      "default": "./dist/dialects/sqlite.js"
+    },
+    "./*": {
+      "supschema-dev": "./*",
+      "default": "./dist/*"
+    }
+  },
+  "dependencies": {
+    "@supschema/codegen-utils": "workspace:*",
+    "@supschema/core": "workspace:*",
+    "@supschema/model-types": "workspace:*",
+    "@supschema/ts-infer": "workspace:*",
+    "remeda": "^2.39.0"
+  },
+  "optionalDependencies": {
+    "@supschema/common-types": "workspace:*"
+  },
+  "peerDependencies": {
+    "drizzle-orm": ">=0.45.0 <1.0.0"
+  },
+  "author": "Alexey Balekhov <alexeybalekhov@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/balek/supschema.git"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "drizzle-kit": "^0.31.11",
+    "drizzle-orm": "^0.45.4"
+  }
+}

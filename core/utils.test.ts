@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { callSuper, findDescriptorInPrototypeChain, getSuper } from './utils.js';
+import { callSuper, findDescriptorInPrototypeChain, getSuper, isUnserializable } from './utils.js';
+import { Schema } from './Schema.js';
 
 it('finds both own and inherited descriptors in the prototype chain', () => {
   class Base {
@@ -73,4 +74,11 @@ it('calls ancestor methods with the provided arguments', () => {
   const instance = new Derived();
 
   expect(instance.greet('world')).toBe('hello world');
+});
+
+it('isUnserializable', () => {
+  const fn = () => 1;
+  for (const v of [fn, [fn], { fn }, { fns: [fn, fn] }]) expect(isUnserializable(v)).toBe(true);
+  for (const v of [0, null, undefined, 'fn', [], {}, [1, fn], { fn, a: 1 }, Schema({ fn } as never)])
+    expect(isUnserializable(v)).toBe(false);
 });
