@@ -9,6 +9,7 @@ import {
   UnsupportedDialectError,
 } from './index.js';
 import { createType, extend, extractOptionsModification, modifyOpts, Schema } from '@supschema/core';
+import { generateSelfSourceFilesOutput } from '@supschema/self-source';
 import * as postgres from './dialects/postgresql.js';
 // The tests use all dialects, their entry points load the drizzle-orm modules
 import './dialects/mysql.js';
@@ -860,6 +861,15 @@ it('applies $drizzle modifiers of one field in order', async () => {
 
   expect(Test.properties.counter.drizzleColumn).toHaveLength(2);
   expect((await generatePostgresTest({ Test }))[0]).toContain('"counter" integer DEFAULT 2 NOT NULL');
+});
+
+it('leaves $drizzle modifiers out of self-source', () => {
+  const Counter = S.Int32().$drizzle((c) => c.default(0));
+  const Labeled = modifyOpts(Counter, { title: 'Labeled' });
+
+  const [file] = generateSelfSourceFilesOutput({ 'test.ts': { Counter, Labeled } }).contents as { contents: string }[];
+  expect(file.contents).toContain('export const Counter = Int32();');
+  expect(file.contents).toContain('export const Labeled = modifyOpts(');
 });
 
 it('supports types with columns for some dialects only', async () => {

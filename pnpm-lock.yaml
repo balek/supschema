@@ -42,6 +42,9 @@ importers:
         specifier: ^2.39.0
         version: 2.39.0
     devDependencies:
+      '@supschema/self-source':
+        specifier: workspace:*
+        version: link:../../self-source
       drizzle-kit:
         specifier: ^0.31.11
         version: 0.31.11

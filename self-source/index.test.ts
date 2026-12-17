@@ -154,6 +154,40 @@ export const Mixed = Schema({
   ]);
 });
 
+it('leaves function options and symbol keys out', () => {
+  const Base = Schema();
+  expect(
+    contentsOf({
+      'test.ts': {
+        Base,
+        Mixed: modifyOpts(Base, { a: 1, f: () => 1 } as never),
+        OnlyFunctions: modifyOpts(Base, { f: () => 1 } as never),
+        OnlySymbols: modifyOpts(Base, { [Symbol('runtime only')]: 1 } as never),
+        Nested: Schema({ nested: Schema({ b: 2, f: () => 1 }) }),
+      },
+    }),
+  ).toEqual([
+    `import Schema from "@supschema/core/Schema";
+import { modifyOpts } from "@supschema/core";
+
+export const Base = Schema();
+export const Mixed = modifyOpts(
+  Base,
+  {
+    a: 1,
+  }
+);
+export const OnlyFunctions = Base;
+export const OnlySymbols = Base;
+export const Nested = Schema({
+  nested: Schema({
+    b: 2,
+  }),
+});
+`,
+  ]);
+});
+
 it('writes model relations', () => {
   const Author = Model({ name: 'Author', key: ['id'] }, { id: S.String() });
   const Book = Model({ name: 'Book', key: ['id'] }, { id: S.String(), authorId: S.String() });
