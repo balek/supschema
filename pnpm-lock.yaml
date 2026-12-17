@@ -26,6 +26,9 @@ importers:
 
   applications/drizzle:
     dependencies:
+      '@supschema/codegen-utils':
+        specifier: workspace:*
+        version: link:../../codegen-utils
       '@supschema/core':
         specifier: workspace:*
         version: link:../../core

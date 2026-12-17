@@ -28,6 +28,7 @@
     }
   },
   "dependencies": {
+    "@supschema/codegen-utils": "workspace:*",
     "@supschema/core": "workspace:*",
     "@supschema/model-types": "workspace:*",
     "@supschema/ts-infer": "workspace:*",

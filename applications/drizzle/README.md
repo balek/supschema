@@ -50,21 +50,18 @@ export const PostAuthor = ModelRelation(Post, 'author', ['authorId'], User, 'pos
 
 ## 2. Generate the schema file
 
-drizzle-kit reads tables and enums from the exports of a schema file. Instead of writing this file by hand, generate it with a small script. Keys of the passed record are module paths relative to the generated file:
+drizzle-kit reads tables and enums from the exports of a schema file. Instead of writing this file by hand, generate it from whole modules: keys of the passed record are module paths relative to the generated file, values the modules. Of their exports only models, model relations and, for PostgreSQL, the enums a column uses are passed; an enum used in a JSON column only, or nowhere, isn't a database enum. A schema exported more than once is passed by its first name.
 
 ```typescript
 // scripts/generate-db-schema.ts
 import { writeDrizzleSchemaFile } from '@supschema/drizzle/postgresql';
-import { UserStatus, User, Post, PostAuthor } from '../src/models.js';
+import * as models from '../src/models.js';
 
 // The dialect is taken from the imported entry point, `path` defaults to `schema.gen.ts`
-await writeDrizzleSchemaFile(
-  { path: 'src/db/schema.gen.ts' },
-  { '../models.js': { UserStatus, User, Post, PostAuthor } },
-);
+await writeDrizzleSchemaFile({ path: 'src/db/schema.gen.ts' }, { '../models.js': models });
 ```
 
-The generated file only re-exports the result of `drizzleSchema`, so it has to be regenerated only when models are added, removed or renamed. Changes of model properties are picked up at runtime.
+The generated file only re-exports the result of `drizzleSchema`, so it changes only when models are added, removed or renamed. Changes of model properties are picked up at runtime. Besides the tables, relations and enums it exports the row types of every table.
 
 ```typescript
 // src/db/schema.gen.ts
@@ -78,6 +75,11 @@ export const { UserStatus, User, Post, UserRelations, PostRelations } = drizzleS
   Post: schemas.Post,
   PostAuthor: schemas.PostAuthor,
 });
+
+export type User = typeof User.$inferSelect;
+export type NewUser = typeof User.$inferInsert;
+export type Post = typeof Post.$inferSelect;
+export type NewPost = typeof Post.$inferInsert;
 ```
 
 ## 3. Use it with drizzle-kit and Drizzle ORM

@@ -177,6 +177,36 @@ export const drizzleSchema = <D extends DrizzleDialect, T extends Record<string,
   return result as DrizzleSchema<D, T>;
 };
 
+/**
+ * The names of the passed enums a column of the passed models uses: what a schema file of whole modules passes to
+ * {@link drizzleSchema}, not e.g. an enum used in a JSON column only. Of a column's enum derived from a passed one,
+ * e.g. with `$expose`, the name of the passed one. Empty but for PostgreSQL, the only dialect with enum types.
+ */
+export const columnEnumNames = (dialect: DrizzleDialect, schemas: Record<string, Schema>): Set<string> => {
+  const used = new Set<string>();
+  if (dialect !== 'postgresql') return used;
+  const names = new Map<Schema, string>();
+  for (const [name, s] of Object.entries(schemas)) if (s instanceof Enum && !names.has(s)) names.set(s, name);
+
+  const core = getDialectCore('postgresql');
+  // The columns decide which enums they use: built as drizzleSchema does, noting the enums they ask for
+  const ctx: DrizzleContext<'postgresql'> = {
+    dialect,
+    core,
+    pgEnum: (schema) => {
+      const exported = sameDbEnumAncestors(schema).find((s) => names.has(s));
+      if (exported) used.add(names.get(exported)!);
+      return core.pgEnum('placeholder', Object.keys(schema.values) as [string, ...string[]]);
+    },
+  };
+  for (const model of Object.values(schemas)) {
+    if (!(model instanceof Model)) continue;
+    assertSupported(model, dialect);
+    buildColumns(model, ctx);
+  }
+  return used;
+};
+
 /** Registers the dialect and returns `drizzleSchema` bound to it, for entry points like `@supschema/drizzle/mysql` */
 export const dialectDrizzleSchema = <D extends DrizzleDialect>(dialect: D, core: DialectCores[D]) => {
   registerDialect(dialect, core);
