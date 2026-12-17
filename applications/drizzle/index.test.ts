@@ -10,7 +10,6 @@ import {
 } from './index.js';
 import { createType, extend, extractOptionsModification, modifyOpts, Schema } from '@supschema/core';
 import * as postgres from './dialects/postgresql.js';
-import { DRIZZLE_COLUMN_MODIFIERS } from './base/column.js';
 // The tests use all dialects, their entry points load the drizzle-orm modules
 import './dialects/mysql.js';
 import './dialects/sqlite.js';
@@ -819,7 +818,7 @@ it('keeps column types with methods returning this', () => {
   expect(Test.properties.chained.testPub).toBe(true);
 });
 
-it('stores column modifiers under a symbol, kept by option modifications', async () => {
+it('stores column modifiers in drizzleColumn, kept by option modifications', async () => {
   const pub = <T extends Schema>(schema: T) => modifyOpts(schema, { testPub: true } as never);
 
   const schemas = {
@@ -830,10 +829,10 @@ it('stores column modifiers under a symbol, kept by option modifications', async
   for (const schema of Object.values(schemas)) {
     // Options are kept by other option modifications, regardless of the order
     expect(schema.testPub).toBe(true);
-    expect(schema[DRIZZLE_COLUMN_MODIFIERS]).toHaveLength(1);
+    expect(schema.drizzleColumn).toHaveLength(1);
   }
   expect(extractOptionsModification(schemas.pubFirst)?.options).toEqual({
-    [DRIZZLE_COLUMN_MODIFIERS]: [expect.any(Function)],
+    drizzleColumn: [expect.any(Function)],
   });
   expect(extractOptionsModification(schemas.unique)?.options).toEqual({ unique: true });
 
@@ -859,7 +858,7 @@ it('applies $drizzle modifiers of one field in order', async () => {
     },
   );
 
-  expect(Test.properties.counter[DRIZZLE_COLUMN_MODIFIERS]).toHaveLength(2);
+  expect(Test.properties.counter.drizzleColumn).toHaveLength(2);
   expect((await generatePostgresTest({ Test }))[0]).toContain('"counter" integer DEFAULT 2 NOT NULL');
 });
 

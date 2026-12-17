@@ -128,6 +128,32 @@ export const Modified = modifyOpts(
   ]);
 });
 
+it('leaves functions out', () => {
+  const Base = Schema({ a: 0 });
+  const fn = () => 1;
+  const OnlyFunctions = modifyOpts(Base, { fns: [fn] } as never);
+  const Mixed = Schema({ fn, fns: [fn], obj: { fn }, list: [1, fn], nested: modifyOpts(Base, { fn, a: 1 } as never) });
+  expect(contentsOf({ 'test.ts': { Base, OnlyFunctions, Mixed } })).toEqual([
+    `import Schema from "@supschema/core/Schema";
+import { modifyOpts } from "@supschema/core";
+
+export const Base = Schema({
+  a: 0,
+});
+export const OnlyFunctions = Base;
+export const Mixed = Schema({
+  list: [1],
+  nested: modifyOpts(
+    Base,
+    {
+      a: 1,
+    }
+  ),
+});
+`,
+  ]);
+});
+
 it('writes model relations', () => {
   const Author = Model({ name: 'Author', key: ['id'] }, { id: S.String() });
   const Book = Model({ name: 'Book', key: ['id'] }, { id: S.String(), authorId: S.String() });

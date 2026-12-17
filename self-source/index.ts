@@ -17,10 +17,12 @@ import {
 } from '@alloy-js/core';
 import { Output, StatementList } from '@alloy-js/core/stc';
 import * as ts from '@alloy-js/typescript/stc';
+import { isUnserializable, serializableEntries } from '@supschema/core/utils.js';
 import { importRef } from '@supschema/codegen-utils/alloy-js-typescript.js';
 
 export const ImportPathGetterContext = createContext<SchemaPathGetter>();
 
+/** Source of a value. Functions can't be written and are left out, like `JSON.stringify` does: see `isUnserializable` */
 export const SelfSourceValue = stc(({ value, declaration }: { value: unknown; declaration?: boolean }): Children => {
   if (typeof value !== 'object' || value === null) return ts.ValueExpression({ jsValue: value });
 
@@ -28,12 +30,16 @@ export const SelfSourceValue = stc(({ value, declaration }: { value: unknown; de
   if (value instanceof Schema) {
     const optionsModification = extractOptionsModification(value);
     if (optionsModification) {
-      children = ts.FunctionCallExpression({
-        target: importRef('@supschema/core', 'modifyOpts' satisfies keyof typeof import('@supschema/core')),
-        args: [optionsModification.originalSchema, optionsModification.options].map((a) =>
-          SelfSourceValue({ value: a }),
-        ),
-      });
+      const options = serializableEntries(optionsModification.options);
+      children = options.length
+        ? ts.FunctionCallExpression({
+            target: importRef('@supschema/core', 'modifyOpts' satisfies keyof typeof import('@supschema/core')),
+            args: [optionsModification.originalSchema, Object.fromEntries(options)].map((a) =>
+              SelfSourceValue({ value: a }),
+            ),
+          })
+        : // Only unserializable options, e.g. drizzle column modifiers, or symbol keys were set
+          SelfSourceValue({ value: optionsModification.originalSchema });
     } else {
       const importPathGetter = useContext(ImportPathGetterContext) ?? nodeModulesSchemaPathGetter;
       const type = getSchemaType(value);
@@ -43,10 +49,12 @@ export const SelfSourceValue = stc(({ value, declaration }: { value: unknown; de
       });
     }
   } else if (Array.isArray(value)) {
-    children = ts.ValueExpression({ jsValue: value.map((i) => SelfSourceValue({ value: i })) });
+    children = ts.ValueExpression({
+      jsValue: value.filter((i) => !isUnserializable(i)).map((i) => SelfSourceValue({ value: i })),
+    });
   } else {
     children = ts.ObjectExpression({
-      jsValue: Object.fromEntries(Object.entries(value).map(([k, v]) => [k, SelfSourceValue({ value: v })])),
+      jsValue: Object.fromEntries(serializableEntries(value).map(([k, v]) => [k, SelfSourceValue({ value: v })])),
     });
   }
 

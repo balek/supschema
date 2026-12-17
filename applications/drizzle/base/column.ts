@@ -83,12 +83,13 @@ export type WithDrizzleColumn<T, R> = T &
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- column builders of different dialects share no usable type
 export type DrizzleColumnModifier = (column: any) => unknown;
 
-export const DRIZZLE_COLUMN_MODIFIERS: unique symbol = Symbol('drizzleColumnModifiers');
-
 declare module '@supschema/common-types/DataValue.js' {
   interface DataValue {
-    /** Modifiers of the drizzle column, applied in order. Set through `$drizzle` only. */
-    readonly [DRIZZLE_COLUMN_MODIFIERS]?: DrizzleColumnModifier[];
+    /**
+     * Modifiers of the drizzle column, applied in order. Set through `$drizzle` only. Functions, so `self-source` and
+     * `schema-serialization` leave them out.
+     */
+    readonly drizzleColumn?: DrizzleColumnModifier[];
     /**
      * Returns a schema with the drizzle column modified, e.g. `S.Int32().$drizzle((c) => c.default(0))`.
      * The modifier is applied before `.notNull()`, `.primaryKey()` and `.unique()`, which are added by the table.
@@ -104,12 +105,12 @@ type ColumnSchema = {
   /** Column of the schema type, without modifiers */
   $drizzleBaseColumn?: DrizzleColumnDef;
   /** Modifiers of this schema, set by `$drizzle` */
-  readonly [DRIZZLE_COLUMN_MODIFIERS]?: DrizzleColumnModifier[];
+  readonly drizzleColumn?: DrizzleColumnModifier[];
 };
 /** Column of the schema with its `$drizzle` modifiers applied, undefined if its type has no column. */
 export const getDrizzleColumn = <S extends ColumnSchema>(schema: S): S['$drizzleBaseColumn'] => {
   const def = schema.$drizzleBaseColumn;
-  const modifiers = schema[DRIZZLE_COLUMN_MODIFIERS];
+  const modifiers = schema.drizzleColumn;
   if (!def || !modifiers?.length) return def;
   const column = (ctx: DrizzleContext) =>
     modifiers.reduce<unknown>((column, modify) => modify(column), def.column(ctx)) as never;
