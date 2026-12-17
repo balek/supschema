@@ -210,6 +210,14 @@ export const generateModelProperties = (
               },
             ]
           : []),
+        ...(u.name
+          ? [
+              {
+                type: 'attributeArgument' as const,
+                value: { type: 'keyValue' as const, key: 'map', value: `"${u.name}"` },
+              },
+            ]
+          : []),
       ],
     });
   }
@@ -228,6 +236,14 @@ export const generateModelProperties = (
               } satisfies AttributeArgument,
             ]
           : []),
+        ...(u.name
+          ? [
+              {
+                type: 'attributeArgument',
+                value: { type: 'keyValue', key: 'map', value: `"${u.name}"` },
+              } satisfies AttributeArgument,
+            ]
+          : []),
       ],
     });
   }
@@ -237,7 +253,7 @@ export const generateModelProperties = (
       type: 'attribute',
       kind: 'object',
       name: 'schema',
-      args: [{ type: 'attributeArgument', value: schema.dbSchema }],
+      args: [{ type: 'attributeArgument', value: JSON.stringify(schema.dbSchema) }],
     });
 
   return properties;

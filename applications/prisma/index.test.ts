@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { DatabaseConnector, generatePrismaSchemas, RootSchemas } from './index.js';
+import { modifyOpts } from '@supschema/core';
 import { S } from '@supschema/common-types';
 import { Model, ModelRelation, Unique } from '@supschema/model-types';
 import { validate } from '@prisma/internals';
@@ -128,13 +129,91 @@ type Schema {
 `);
 });
 
+it('enum database names', () => {
+  const TestEnum = S.Enum({ a: { title: 'A' } }, { dbName: 'test_enum' });
+  const Test = Model({ name: 'Test', key: ['id'] }, { id: S.String(), test: TestEnum });
+
+  expect(generatePostgresTest({ TestEnum, Test })).toEqual(`
+enum TestEnum {
+  a /// A
+  @@map("test_enum")
+}
+
+model Test {
+  id   String   @id
+  test TestEnum
+}
+`);
+});
+
+it('declares enums derived with another database name or values', () => {
+  const TestEnum = S.Enum({ a: { title: 'A' } });
+  const Test = Model(
+    { name: 'Test', key: ['id'] },
+    {
+      id: S.String(),
+      same: modifyOpts(TestEnum, { title: 'Same' }),
+      renamed: modifyOpts(TestEnum, { dbName: 'renamed_enum' }),
+      extended: modifyOpts(TestEnum, { values: { a: { title: 'A' }, b: { title: 'B' } } } as never),
+    },
+  );
+
+  expect(generatePostgresTest({ TestEnum, Test })).toEqual(`
+enum TestEnum {
+  a /// A
+}
+
+enum Renamed {
+  a /// A
+  @@map("renamed_enum")
+}
+
+enum Extended {
+  a /// A
+  b /// B
+}
+
+model Test {
+  id       String   @id
+  same     TestEnum /// Same
+  renamed  Renamed
+  extended Extended
+}
+`);
+});
+
+it('database schemas', () => {
+  const TestEnum = S.Enum({ a: { title: 'A' } }, { dbSchema: 'other' });
+  const Test = Model({ name: 'Test', key: ['id'], dbSchema: 'other' }, { id: S.String(), test: TestEnum });
+
+  // Not validated: the datasource would need `schemas = ["other"]`, which can't be generated yet
+  expect(
+    generatePrismaSchemas(
+      { datasource: { provider: 'postgresql' }, generators: {} },
+      { 'test.prisma': { TestEnum, Test } },
+    )['test.prisma'],
+  ).toEqual(`
+enum TestEnum {
+  a /// A
+  @@schema("other")
+}
+
+model Test {
+  id   String   @id
+  test TestEnum
+
+  @@schema("other")
+}
+`);
+});
+
 it('models', () => {
   const Test = Model(
     {
       name: 'Test',
       key: ['id', 'test1'],
-      indexes: [{ fields: ['test1', 'test2'] }],
-      uniques: [{ fields: ['id', 'test1', 'test2'] }],
+      indexes: [{ fields: ['test1', 'test2'] }, { fields: ['test2'], name: 'Test_test2_index' }],
+      uniques: [{ fields: ['id', 'test1', 'test2'] }, { fields: ['test1', 'test2'], name: 'Test_named_unique' }],
     },
     { id: S.String(), test1: Unique(S.String()), test2: S.String() },
   );
@@ -147,7 +226,9 @@ model Test {
 
   @@id([id, test1])
   @@unique([id, test1, test2])
+  @@unique([test1, test2], map: "Test_named_unique")
   @@index([test1, test2])
+  @@index([test2], map: "Test_test2_index")
 }
 `);
 });
